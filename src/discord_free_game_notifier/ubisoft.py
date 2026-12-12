@@ -155,7 +155,7 @@ def _get_notified_ubisoft_games() -> list[tuple[DiscordEmbed, str]] | None:
         # Check if the game is still free
         current_time = int(dt.datetime.now(tz=dt.UTC).timestamp())
         if unix_end_date < current_time:
-            logger.info(f"{game.game_name} is no longer free, skipping.")
+            logger.debug(f"{game.game_name} is no longer free, skipping.")
             continue
 
         embed = DiscordEmbed(description=game.description)

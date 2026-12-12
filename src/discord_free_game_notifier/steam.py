@@ -160,9 +160,9 @@ def _process_game(game: Game) -> tuple[DiscordEmbed, str] | None:
     Returns:
         tuple[DiscordEmbed, str] | None: A tuple of (embed, game_name) or None if already posted
     """
-    logger.info(f"Checking game: {game.name}")
+    logger.debug(f"Checking game: {game.name}")
     if already_posted(game_service=GameService.STEAM, game_name=game.name):
-        logger.info(f"Game already posted: {game.name}")
+        logger.debug(f"Game already posted: {game.name}")
         return None
 
     embed = DiscordEmbed(color="fcc603")
@@ -196,7 +196,7 @@ def _process_game(game: Game) -> tuple[DiscordEmbed, str] | None:
     set_game_footer(more_data, embed)
 
     logger.debug(f"More data for {game.name}: {more_data}")
-    logger.info(f"Posting game: {game.name}")
+    logger.debug(f"Posting game: {game.name}")
 
     return (embed, game.name)
 
@@ -392,7 +392,7 @@ def main() -> None:
     free_games: list[tuple[DiscordEmbed, str]] | None = get_free_steam_games()
     if free_games:
         for embed, game_name in free_games:
-            logger.info(f"Posting game: {game_name}")
+            logger.debug(f"Posting game: {game_name}")
             send_embed_webhook(embed=embed, game_id=game_name, game_service=GameService.STEAM)
 
 

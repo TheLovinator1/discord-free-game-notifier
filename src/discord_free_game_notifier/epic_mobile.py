@@ -313,13 +313,13 @@ def _get_notified_epic_mobile_json_games() -> list[tuple[DiscordEmbed, str]] | N
         current_time = int(dt.datetime.now(tz=dt.UTC).timestamp())
         unix_end_date = int(game.end_date.timestamp())
         if unix_end_date < current_time:
-            logger.info(f"{game.game_name} is no longer free, skipping.")
+            logger.debug(f"{game.game_name} is no longer free, skipping.")
             continue
 
         # Check if the game's platform is enabled
         platform_enabled: bool = is_platform_enabled_for_game(game)
         if not platform_enabled:
-            logger.info(f"{game.game_name} platform '{game.platform}' is not enabled, skipping.")
+            logger.debug(f"{game.game_name} platform '{game.platform}' is not enabled, skipping.")
             continue
 
         embed: DiscordEmbed = _build_embed_for_game(game)

@@ -89,7 +89,7 @@ def _process_game_child(child: Tag) -> tuple[DiscordEmbed, str] | None:
     if already_posted(game_service=GameService.GOG, game_name=game_id):
         return None
 
-    logger.info(f"Game name: {game_name}")
+    logger.debug(f"Game name: {game_name}")
 
     # Game URL
     anchor_tag: Tag | None = child.find("a", {"class": "product-tile--grid"})
@@ -99,7 +99,7 @@ def _process_game_child(child: Tag) -> tuple[DiscordEmbed, str] | None:
         game_url = "https://www.gog.com/"
         logger.warning(f"No game URL found for {game_name}, using fallback: {game_url}")
 
-    logger.info(f"Game URL: {game_url}")
+    logger.debug(f"Game URL: {game_url}")
 
     # Game image
     image_url: HttpUrl | None = None
@@ -109,7 +109,7 @@ def _process_game_child(child: Tag) -> tuple[DiscordEmbed, str] | None:
         if images:
             cleaned_url: str = images[0].rstrip(",")
             image_url = HttpUrl(cleaned_url) if cleaned_url else None
-            logger.info(f"Image URL: {image_url}")
+            logger.debug(f"Image URL: {image_url}")
 
     gog_game = GOGGame(id=game_id, game_name=game_name, game_url=HttpUrl(game_url), image_url=image_url)
 
@@ -199,7 +199,7 @@ def get_giveaway_link(giveaway: Tag | None, game_name: str) -> str:
         return "https://www.gog.com/"
 
     giveaway_link = str(gog_giveaway_link.attrs.get("href", "https://www.gog.com/"))
-    logger.info(f"Giveaway link: {giveaway_link}")
+    logger.debug(f"Giveaway link: {giveaway_link}")
     return giveaway_link
 
 
@@ -235,7 +235,7 @@ def get_game_image(giveaway: BeautifulSoup, game_name: str) -> str:
         logger.error("No image URL found on GOG for {}", giveaway)
         return default_image
 
-    logger.info(f"Image URL: {image_url}")
+    logger.debug(f"Image URL: {image_url}")
 
     return image_url
 

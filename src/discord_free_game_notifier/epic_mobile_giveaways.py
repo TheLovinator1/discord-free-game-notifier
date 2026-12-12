@@ -373,7 +373,7 @@ def get_epic_mobile_giveaways(
 
         for giveaway in giveaways:
             if giveaway.end_date is not None and giveaway.end_date < current_time:
-                logger.info(f"{giveaway.title}: Giveaway has ended, skipping.")
+                logger.debug(f"{giveaway.title}: Giveaway has ended, skipping.")
                 continue
             if already_posted(game_service=GameService.EPIC, game_name=giveaway.id) or any(
                 already_posted(game_service=GameService.EPIC, game_name=legacy_id) for legacy_id in giveaway.legacy_ids

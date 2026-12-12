@@ -189,7 +189,7 @@ def main() -> None:
     logger.info("Starting discord_free_game_notifier, checks scheduled at xx:01, xx:16, xx:31, xx:46 each hour")
     sched.add_listener(my_listener, EVENT_JOB_EXECUTED | EVENT_JOB_ERROR)
 
-    logger.info("Adding job to scheduler")
+    logger.debug("Adding job to scheduler")
     sched.add_job(
         check_free_games,
         "cron",

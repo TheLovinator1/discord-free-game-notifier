@@ -22,9 +22,16 @@ else:
     logger.warning("No .env file found. Using environment variables or defaults only.")
 
 logger_format = "<green>{time:YYYY-MM-DD HH:mm:ss.SSS}</green> {extra[game_name]} - {message}"
+
+
+def configure_logging(level: str = "INFO") -> None:
+    """Configure the loguru sink with the requested log level."""
+    logger.remove()
+    logger.add(sys.stderr, format=logger_format, level=level)
+
+
 logger.configure(extra={"game_name": ""})  # Default value
-logger.remove()
-logger.add(sys.stderr, format=logger_format)
+configure_logging()
 
 app_dir: str = user_data_dir(
     appname="discord_free_game_notifier",
@@ -290,6 +297,7 @@ def initialize_settings() -> Settings:
 
 
 settings: Settings = initialize_settings()
+configure_logging(settings.log_level)
 webhook_url: str = settings.webhook_url
 log_level: str = settings.log_level
 gog_webhook: str = settings.gog_webhook

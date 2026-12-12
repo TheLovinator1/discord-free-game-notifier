@@ -259,16 +259,16 @@ def promotion_start(game: EpicGameElement) -> int:
 
     # If no start date found but there is an end date, use current time (promotion is already active)
     if not start_candidates:
-        end_date = promotion_end(game)
+        end_date: int = promotion_end(game)
         if end_date > 0:
             curr_dt: dt.datetime = dt.datetime.now(tz=pytz.UTC)
             current_time = round(curr_dt.timestamp())
-            logger.info(f"{game.title}: No start date found but has end date, using current time: {current_time}")
+            logger.debug(f"{game.title}: No start date found but has end date, using current time: {current_time}")
             return current_time
         return 0
 
     start_date: int = min(start_candidates)
-    logger.info(f"{game.title}: Starts in: {start_date} ({dt.datetime.fromtimestamp(start_date, tz=pytz.UTC)})")
+    logger.debug(f"{game.title}: Starts in: {start_date} ({dt.datetime.fromtimestamp(start_date, tz=pytz.UTC)})")
     return start_date
 
 
@@ -318,7 +318,7 @@ def promotion_end(game: EpicGameElement) -> int:
                         logger.warning(f"{game.title}: Unable to parse lineOffer endDate '{rule.endDate}': {e}")
 
     end_date: int = max(end_candidates) if end_candidates else 0
-    logger.info(f"{game.title}: Ends in: {end_date}")
+    logger.debug(f"{game.title}: Ends in: {end_date}")
     return end_date
 
 
@@ -344,7 +344,7 @@ def game_image(game: EpicGameElement) -> str:
                 image_url = str(image.url)
                 logger.debug(f"{game.title}: Found image URL: {image_url} (type: {image.type})")
 
-    logger.info(f"{game.title}: Image URL: {requote_uri(image_url)}")
+    logger.debug(f"{game.title}: Image URL: {requote_uri(image_url)}")
     return requote_uri(image_url)
 
 
@@ -382,7 +382,7 @@ def game_url(game: EpicGameElement) -> str:
                     logger.debug(f"{game.title}: Using catalogNs.mappings pageSlug")
                     break
 
-    logger.info(f"{game.title}: URL: {requote_uri(url)}")
+    logger.debug(f"{game.title}: URL: {requote_uri(url)}")
     return requote_uri(url)
 
 
@@ -481,7 +481,7 @@ def _fetch_search_results(
                 else:
                     all_free = False
 
-    logger.info(
+    logger.debug(
         f"Found {len(parsed_response.data.Catalog.searchStore.elements)} games "
         f"from search endpoint (count={initial_count}): {len(new_elements)} new, "
         f"{free_count} free",
@@ -514,7 +514,7 @@ def _extend_free_promotions_results(
         if element.id not in seen_ids:
             all_elements.append(element)
             seen_ids.add(element.id)
-    logger.info(f"Found {len(parsed_response.data.Catalog.searchStore.elements)} games from free promotions endpoint")
+    logger.debug(f"Found {len(parsed_response.data.Catalog.searchStore.elements)} games from free promotions endpoint")
 
 
 def _extend_search_results(
@@ -536,12 +536,12 @@ def _extend_search_results(
         all_elements.extend(new_elements)
 
         if not all_free:
-            logger.info("Not all results are free, stopping search expansion")
+            logger.debug("Not all results are free, stopping search expansion")
             break
         if initial_count < search_result_limit:
-            logger.info(f"All results are free, expanding search to {search_result_limit} items")
+            logger.debug(f"All results are free, expanding search to {search_result_limit} items")
         else:
-            logger.info(f"All results are free at max count ({search_result_limit})")
+            logger.debug(f"All results are free at max count ({search_result_limit})")
 
 
 def get_response() -> EpicGamesResponse | None:
@@ -611,7 +611,7 @@ def if_mystery_game(game: EpicGameElement) -> bool:
     """
     title: str = game.title.lower()
     if title.startswith("mystery game"):
-        logger.info(f"{game.title}: Mystery game, skipping")
+        logger.debug(f"{game.title}: Mystery game, skipping")
         return True
     return False
 
@@ -634,7 +634,7 @@ def get_free_epic_games() -> list[tuple[DiscordEmbed | str, str, bool]] | None: 
     current_time: int = round(curr_dt.timestamp())
 
     for game in response.data.Catalog.searchStore.elements:
-        logger.info(f"Checking game: {game.title}")
+        logger.debug(f"Checking game: {game.title}")
         game_title: str = game.title
 
         if game_title in unique_game_ids:
@@ -655,7 +655,7 @@ def get_free_epic_games() -> list[tuple[DiscordEmbed | str, str, bool]] | None: 
             is_price_free: bool = game.price.totalPrice.discountPrice == 0 and game.price.totalPrice.originalPrice > 0
             is_started: bool = start_time == 0 or start_time <= current_time
             if is_price_free and is_started:
-                logger.info(f"{game.title}: Identified as currently free based on price.")
+                logger.debug(f"{game.title}: Identified as currently free based on price.")
                 is_currently_free = True
 
         # Check promotions
@@ -671,10 +671,10 @@ def get_free_epic_games() -> list[tuple[DiscordEmbed | str, str, bool]] | None: 
                     # Check if this is an active or upcoming promotion
                     offer_start: int = _parse_iso_utc_to_unix(offer.startDate) if offer.startDate else 0
                     if offer_start > current_time:
-                        logger.info(f"{game.title}: Identified as upcoming free game.")
+                        logger.debug(f"{game.title}: Identified as upcoming free game.")
                         is_upcoming = True
                     else:
-                        logger.info(f"{game.title}: Identified as currently free based on promotion.")
+                        logger.debug(f"{game.title}: Identified as currently free based on promotion.")
                         is_currently_free = True
                     break
 
@@ -701,7 +701,7 @@ def get_free_epic_games() -> list[tuple[DiscordEmbed | str, str, bool]] | None: 
             notified_games.append((message, game_title, True))
             unique_game_ids.add(game_title)
         else:
-            logger.info(f"{game.title}: Not a free or upcoming promotion, skipping.")
+            logger.debug(f"{game.title}: Not a free or upcoming promotion, skipping.")
 
     return notified_games
 
@@ -716,7 +716,7 @@ def create_embed(game: EpicGameElement) -> DiscordEmbed | None:
         DiscordEmbed | None: The embed with the free game we will send to Discord, or None if game has ended.
     """
     description: str = game.description or "No description found"
-    logger.info(f"{game.title}: Description: {description}")
+    logger.debug(f"{game.title}: Description: {description}")
     embed = DiscordEmbed(description=description)
     url: str = game_url(game)
     game_name: str = game.title
@@ -744,16 +744,16 @@ def create_embed(game: EpicGameElement) -> DiscordEmbed | None:
         seller: str = game.seller.name if game.seller else "Unknown"
 
         if seller not in {"Epic Dev Test Account", "Unknown"}:
-            logger.info(f"{game.title}: Seller: {seller}")
+            logger.debug(f"{game.title}: Seller: {seller}")
             embed.set_footer(text=f"{seller}")
 
         if image_url := game_image(game):
-            logger.info(f"{game.title}: Image: {image_url}")
+            logger.debug(f"{game.title}: Image: {image_url}")
             embed.set_image(url=image_url)
 
         return embed
 
-    logger.info(f"{game.title}: Game has ended, skipping. End time: {end_time}. Current time: {current_time}")
+    logger.debug(f"{game.title}: Game has ended, skipping. End time: {end_time}. Current time: {current_time}")
     return None
 
 
