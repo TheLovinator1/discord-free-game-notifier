@@ -81,8 +81,8 @@ class Settings(BaseSettings):
     )
 
     @field_validator("webhook_url", "gog_webhook", "steam_webhook", "epic_webhook", "ubisoft_webhook")
-    @classmethod
-    def validate_webhook_url(cls, v: str) -> str:
+    @staticmethod
+    def validate_webhook_url(v: str) -> str:
         """Validate that webhook URLs are either empty or valid Discord webhook URLs.
 
         Args:
@@ -109,8 +109,8 @@ class Settings(BaseSettings):
         return v
 
     @field_validator("log_level")
-    @classmethod
-    def validate_log_level(cls, v: str) -> str:
+    @staticmethod
+    def validate_log_level(v: str) -> str:
         """Validate that log level is one of the allowed values.
 
         Args:
@@ -138,8 +138,8 @@ class Settings(BaseSettings):
         return v_upper
 
     @field_validator("platforms")
-    @classmethod
-    def validate_platforms(cls, v: str) -> str:
+    @staticmethod
+    def validate_platforms(v: str) -> str:
         """Validate that platforms are valid values.
 
         Args:
@@ -165,8 +165,8 @@ class Settings(BaseSettings):
         return ",".join(platforms)
 
     @field_validator("stores")
-    @classmethod
-    def validate_stores(cls, v: str) -> str:
+    @staticmethod
+    def validate_stores(v: str) -> str:
         """Validate that stores are valid values.
 
         Args:

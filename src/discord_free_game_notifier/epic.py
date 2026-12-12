@@ -147,8 +147,8 @@ class EpicGameElement(BaseModel):
     promotions: Promotions | None = None
 
     @field_validator("title")
-    @classmethod
-    def unescape_title(cls, v: str) -> str:
+    @staticmethod
+    def unescape_title(v: str) -> str:
         """Ensure titles are human-readable.
 
         Args:
@@ -160,8 +160,8 @@ class EpicGameElement(BaseModel):
         return html.unescape(v) if isinstance(v, str) else v
 
     @field_validator("productSlug")
-    @classmethod
-    def validate_product_slug(cls, v: str | None) -> str | None:
+    @staticmethod
+    def validate_product_slug(v: str | None) -> str | None:
         """Validate product slug to handle empty strings and '[]' values.
 
         Args:

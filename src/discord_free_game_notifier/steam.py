@@ -40,8 +40,8 @@ class Game(BaseModel):
     id: int
 
     @field_validator("name")
-    @classmethod
-    def unescape_name(cls, v: str) -> str:
+    @staticmethod
+    def unescape_name(v: str) -> str:
         """Ensure Steam game names are unescaped at parse time.
 
         Args:

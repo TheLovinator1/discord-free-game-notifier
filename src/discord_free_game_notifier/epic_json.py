@@ -33,8 +33,8 @@ class EpicGame(BaseModel):
     developer: str = Field(..., max_length=200)
 
     @field_validator("start_date", "end_date")
-    @classmethod
-    def validate_timezone_aware(cls, dt: dt.datetime) -> dt.datetime:
+    @staticmethod
+    def validate_timezone_aware(dt: dt.datetime) -> dt.datetime:
         """Validate that datetime is timezone-aware.
 
         Args:
@@ -74,8 +74,8 @@ class EpicFreeGames(BaseModel):
     free_games: list[EpicGame]
 
     @field_validator("free_games")
-    @classmethod
-    def check_unique_ids(cls, games: list[EpicGame]) -> list[EpicGame]:
+    @staticmethod
+    def check_unique_ids(games: list[EpicGame]) -> list[EpicGame]:
         """Validate that all game IDs are unique.
 
         Args:

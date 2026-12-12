@@ -33,8 +33,8 @@ class UbisoftGame(BaseModel):
     description: str = Field(..., max_length=4000)
 
     @field_validator("start_date", "end_date")
-    @classmethod
-    def validate_timezone_aware(cls, dt: dt.datetime) -> dt.datetime:
+    @staticmethod
+    def validate_timezone_aware(dt: dt.datetime) -> dt.datetime:
         """Validate that datetime is timezone-aware.
 
         Args:
@@ -74,8 +74,8 @@ class UbisoftFreeGames(BaseModel):
     free_games: list[UbisoftGame]
 
     @field_validator("free_games")
-    @classmethod
-    def check_unique_ids(cls, games: list[UbisoftGame]) -> list[UbisoftGame]:
+    @staticmethod
+    def check_unique_ids(games: list[UbisoftGame]) -> list[UbisoftGame]:
         """Validate that all game IDs are unique.
 
         Args:

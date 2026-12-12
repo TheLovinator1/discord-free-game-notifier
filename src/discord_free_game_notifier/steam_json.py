@@ -55,8 +55,8 @@ class SteamFreeGames(BaseModel):
     free_games: list[SteamGame]
 
     @field_validator("free_games")
-    @classmethod
-    def check_unique_ids(cls, games: list[SteamGame]) -> list[SteamGame]:
+    @staticmethod
+    def check_unique_ids(games: list[SteamGame]) -> list[SteamGame]:
         """Validate that all game IDs are unique.
 
         Args:

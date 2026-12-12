@@ -50,8 +50,8 @@ class EpicMobileGame(BaseModel):
     quick_links: dict[str, HttpUrl] | None = None
 
     @field_validator("start_date", "end_date")
-    @classmethod
-    def validate_timezone_aware(cls, dt: dt.datetime) -> dt.datetime:
+    @staticmethod
+    def validate_timezone_aware(dt: dt.datetime) -> dt.datetime:
         """Validate that datetime is timezone-aware.
 
         Args:
@@ -85,8 +85,8 @@ class EpicMobileGame(BaseModel):
         return dt.isoformat()
 
     @field_validator("platform")
-    @classmethod
-    def validate_platform(cls, v: str) -> str:
+    @staticmethod
+    def validate_platform(v: str) -> str:
         """Validate that platform is a valid value.
 
         Args:
@@ -111,8 +111,8 @@ class EpicMobileFreeGames(BaseModel):
     free_games: list[EpicMobileGame]
 
     @field_validator("free_games")
-    @classmethod
-    def check_unique_ids(cls, games: list[EpicMobileGame]) -> list[EpicMobileGame]:
+    @staticmethod
+    def check_unique_ids(games: list[EpicMobileGame]) -> list[EpicMobileGame]:
         """Validate that all game IDs are unique.
 
         Args:
