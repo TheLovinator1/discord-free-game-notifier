@@ -1,9 +1,8 @@
-"""Manual entry module for Epic Games mobile (Android/iOS) games.
+"""Manual entries for Epic Games mobile (Android/iOS) games.
 
-This module allows you to manually send notifications about free mobile games
-on Epic Games Store to Discord webhooks. Since mobile games are not included
-in the Epic Games API, this provides a way to notify users about mobile-specific
-promotions.
+This module handles hand-curated mobile promotions. Weekly Android/iOS
+giveaways from Epic's mobile store are discovered automatically in
+`discord_free_game_notifier.epic_mobile_giveaways`.
 
 Environment variables for local testing:
 - EPIC_MOBILE_LOCAL=1    Use local pages/epic_mobile.json instead of remote URL

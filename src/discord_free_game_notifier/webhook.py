@@ -5,7 +5,6 @@ import html
 import pathlib
 import textwrap
 from typing import TYPE_CHECKING
-from typing import Any
 
 from discord_webhook import DiscordWebhook
 from loguru import logger
@@ -15,6 +14,7 @@ from discord_free_game_notifier import settings
 if TYPE_CHECKING:
     import requests
     from discord_webhook import DiscordEmbed
+    from pydantic import JsonValue
 
 # Maximum description length for Discord embeds
 MAX_DESCRIPTION_LENGTH = 1000
@@ -66,7 +66,7 @@ def get_webhook_url(game_service: GameService) -> str:
     return webhook_url
 
 
-def embed_to_dict(embed: DiscordEmbed) -> dict[str, Any]:
+def embed_to_dict(embed: DiscordEmbed) -> dict[str, JsonValue]:
     """Convert a DiscordEmbed to a dictionary.
 
     Args:

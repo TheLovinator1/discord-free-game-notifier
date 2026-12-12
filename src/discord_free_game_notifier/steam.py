@@ -8,6 +8,7 @@ import httpx
 from discord_webhook import DiscordEmbed
 from loguru import logger
 from pydantic import BaseModel
+from pydantic import JsonValue
 from pydantic import ValidationError
 from pydantic import field_validator
 
@@ -294,8 +295,8 @@ def _fetch_reviews(game_id: str, more_data: MoreData) -> None:
         return
 
     try:
-        response_data: dict[str, object] = reviews_response.json()
-        response_payload: object = response_data.get("response", response_data)
+        response_data: dict[str, JsonValue] = reviews_response.json()
+        response_payload: JsonValue = response_data.get("response", response_data)
         reviews_data: ReviewsResponse = ReviewsResponse.model_validate(response_payload)
 
     except (ValueError, TypeError) as e:

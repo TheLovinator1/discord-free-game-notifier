@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import datetime as dt
 from typing import TYPE_CHECKING
-from typing import Any
 
 import httpx
 import sentry_sdk
@@ -16,6 +15,7 @@ from discord_free_game_notifier import settings
 from discord_free_game_notifier.epic import get_free_epic_games
 from discord_free_game_notifier.epic_json import get_epic_json_games
 from discord_free_game_notifier.epic_mobile import get_epic_mobile_json_games
+from discord_free_game_notifier.epic_mobile_giveaways import get_epic_mobile_giveaways
 from discord_free_game_notifier.gog import get_free_gog_game
 from discord_free_game_notifier.gog import get_free_gog_game_from_store
 from discord_free_game_notifier.steam import get_free_steam_games
@@ -39,7 +39,7 @@ def my_listener(event: JobExecutionEvent) -> None:
         logger.error("Job failed: {}", event.exception)
 
 
-def _safe_check_service(service_name: str, check_function: Callable[[], Any]) -> None:
+def _safe_check_service(service_name: str, check_function: Callable[[], None]) -> None:
     """Safely execute a game service check function with error handling.
 
     Args:
@@ -90,6 +90,13 @@ def _check_epic_mobile_json_games() -> None:
     if epic_mobile_json_games:
         for embed, game_id in epic_mobile_json_games:
             send_embed_webhook(embed=embed, game_id=game_id, game_service=GameService.EPIC)
+
+
+def _check_epic_mobile_giveaways() -> None:
+    """Check Epic Games' mobile stores for free games."""
+    epic_mobile_giveaways: list[tuple[DiscordEmbed, str]] = get_epic_mobile_giveaways()
+    for embed, game_id in epic_mobile_giveaways:
+        send_embed_webhook(embed=embed, game_id=game_id, game_service=GameService.EPIC)
 
 
 def _check_steam_games() -> None:
@@ -143,6 +150,7 @@ def check_free_games() -> None:
             _safe_check_service("Epic (JSON)", _check_epic_json_games)
         if settings.is_platform_enabled("android") or settings.is_platform_enabled("ios"):
             _safe_check_service("Epic (Mobile JSON)", _check_epic_mobile_json_games)
+            _safe_check_service("Epic (Mobile giveaways)", _check_epic_mobile_giveaways)
 
     # Check Steam if enabled and PC platform is enabled
     if settings.is_store_enabled("steam") and settings.is_platform_enabled("pc"):
