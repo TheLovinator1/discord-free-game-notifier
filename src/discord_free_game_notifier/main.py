@@ -179,9 +179,8 @@ def main() -> None:
         sentry_sdk.init(
             dsn=settings.sentry_dsn,
             traces_sample_rate=1.0,
-            profiles_sample_rate=1.0,
-            # Enable automatic breadcrumbs for better context
-            enable_tracing=True,
+            profile_session_sample_rate=1.0,
+            profile_lifecycle="trace",
         )
         logger.info("Sentry error tracking initialized")
     else:
